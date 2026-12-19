@@ -9,10 +9,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource/anton": "^5.2.0",
     "@fontsource-variable/manrope": "^5.2.0",
+    "@fontsource/anton": "^5.2.0",
     "lucide-react": "latest",
     "next": "^16.0.0",
+    "posthog-js": "^1.467.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
