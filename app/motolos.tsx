@@ -8,6 +8,7 @@ import {
   ArrowRight, ArrowUpRight, Bookmark, Check, Dices, Map as MapIcon,
   MapPin, Search, Shuffle, SlidersHorizontal, X,
 } from "lucide-react";
+import posthog from "posthog-js";
 import { drawPlace, mapUrl, places, placeTypes, type Place } from "../data/places";
 
 const storageKey = "motolos:saved";
@@ -73,6 +74,13 @@ export function MotoLos({ children }: { children: ReactNode }) {
   function toggle(id: string) {
     const next = ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
     setIds(next);
+    const place = places.find((p) => p.id === id);
+    posthog.capture(ids.includes(id) ? "place_unsaved" : "place_saved", {
+      place_id: id,
+      place_type: place?.type,
+      place_country: place?.country,
+      saved_count: next.length,
+    });
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
     } catch {
@@ -152,7 +160,13 @@ function PlaceDetails({ place, onClose, drawAgain, changeFilters }: {
           </div>
         </div>
         <div className="actions">
-          <a className="primary" href={mapUrl(place.mapQuery)} target="_blank" rel="noopener noreferrer">
+          <a
+            className="primary"
+            href={mapUrl(place.mapQuery)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => posthog.capture("place_map_opened", { place_id: place.id, place_type: place.type, place_country: place.country })}
+          >
             Zobacz na mapie <ArrowUpRight size={19} />
           </a>
           {drawAgain && <button className="secondary" onClick={drawAgain}><Shuffle size={18} /> Losuj ponownie</button>}
@@ -170,7 +184,12 @@ function Cards({ items }: { items: Place[] }) {
       <div className="cards">
         {items.map((place, index) => (
           <article className="place" key={place.id}>
-            <button className="open-place" onClick={() => setSelected(place)} aria-haspopup="dialog">
+            <button className="open-place" onClick={() => {
+                setSelected(place);
+                posthog.capture("place_opened", { place_id: place.id, place_type: place.type, place_country: place.country });
+              }}
+              aria-haspopup="dialog"
+            >
               <Image src={place.image} alt="" fill unoptimized loading={index < 4 ? "eager" : "lazy"} />
               <span className="place-info">
                 <strong>{place.name}</strong>
@@ -211,7 +230,11 @@ function Filters({ active, apply, onClose }: {
         </div>
         <p className="summary">Liczba miejsc do losowania <strong>{matches.length}</strong></p>
         <div className="actions">
-          <button className="primary" onClick={() => apply(draft.length === placeTypes.length ? [] : draft)}>Zastosuj</button>
+          <button className="primary" onClick={() => {
+            const types = draft.length === placeTypes.length ? [] : draft;
+            posthog.capture("draw_filters_applied", { place_types: types, filter_count: types.length, eligible_places: matches.length });
+            apply(types);
+          }}>Zastosuj</button>
           <button className="secondary" onClick={() => setDraft([])}>Wyczyść filtry</button>
         </div>
       </div>
@@ -234,6 +257,13 @@ export function DrawView() {
     const place = drawPlace(pool, previous.current);
     previous.current = place.id;
     setResult(place);
+    posthog.capture("place_drawn", {
+      place_id: place.id,
+      place_type: place.type,
+      place_country: place.country,
+      filter_count: filters.length,
+      pool_size: pool.length,
+    });
   }
 
   return (
@@ -311,7 +341,10 @@ export function Catalog({ savedOnly = false }: { savedOnly?: boolean }) {
             </label>
             <div className="types">
               {["", ...placeTypes].map((item) => (
-                <button key={item} aria-pressed={item === type} onClick={() => setType(item)}>
+                <button key={item} aria-pressed={item === type} onClick={() => {
+                  setType(item);
+                  if (item) posthog.capture("catalog_type_filtered", { place_type: item, saved_only: savedOnly });
+                }}>
                   {item || "Wszystkie"}
                 </button>
               ))}
