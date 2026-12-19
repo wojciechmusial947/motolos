@@ -8,7 +8,7 @@ import {
   ArrowRight, ArrowUpRight, Bookmark, Check, Dices, Map as MapIcon,
   MapPin, Search, Shuffle, SlidersHorizontal, X,
 } from "lucide-react";
-import { drawPlace, places, placeTypes, type Place } from "../data/places";
+import { drawPlace, mapUrl, places, placeTypes, type Place } from "../data/places";
 
 const storageKey = "motolos:saved";
 type Favorites = { ids: string[]; toggle: (id: string) => void };
@@ -152,7 +152,7 @@ function PlaceDetails({ place, onClose, drawAgain, changeFilters }: {
           </div>
         </div>
         <div className="actions">
-          <a className="primary" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.mapQuery)}`} target="_blank" rel="noopener noreferrer">
+          <a className="primary" href={mapUrl(place.mapQuery)} target="_blank" rel="noopener noreferrer">
             Zobacz na mapie <ArrowUpRight size={19} />
           </a>
           {drawAgain && <button className="secondary" onClick={drawAgain}><Shuffle size={18} /> Losuj ponownie</button>}
