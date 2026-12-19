@@ -7,6 +7,8 @@ const token = rawToken?.trim();
 if (token) {
   posthog.init(token, {
     api_host: "/ingest",
+    // Netlify's Next.js proxy treats gzipped text/plain payloads as UTF-8.
+    disable_compression: true,
     ui_host: process.env.NEXT_PUBLIC_POSTHOG_HOST?.includes("eu.")
       ? "https://eu.posthog.com"
       : "https://us.posthog.com", // The PostHog app for your region
