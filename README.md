@@ -15,11 +15,11 @@ Jeśli strona już działa, wystarczy otworzyć link. Serwer nasłuchuje tylko n
 - **Losowanie** wybiera jeden cel z dostępnych miejsc. Można ograniczyć wybór do kilku rodzajów miejsc. Jeśli dostępne są co najmniej dwa cele, kolejne losowanie pomija ostatni wynik.
 - **Baza miejsc** korzysta z tej samej listy. Obsługuje wyszukiwanie po nazwie i kraju, także bez polskich znaków.
 - **Zapisane** przechowuje zakładki w pamięci lokalnej przeglądarki. Używaj tego samego adresu i profilu przeglądarki.
-- **Zobacz na mapie** otwiera wyszukiwanie celu w Mapach Google. Trasa pozostaje do zaplanowania przez motocyklistę.
+- **Zobacz na mapie** otwiera cel w Mapach Google. Dla odcinka A-397 otwiera trasę z San Pedro de Alcántara przez Puerto del Madroño do Rondy.
 
 ## Gdzie wprowadzać zmiany
 
-- [Lista miejsc](data/places.ts) zawiera sześć przykładowych wpisów. Pierwsze cztery widać na ekranie startowym. Każdy wpis ma unikalne, stałe `id`, po którym aplikacja rozpoznaje zapisane miejsce.
+- [Lista miejsc](data/places.ts) zasila oba tryby. Pierwsze cztery miejsca widać na ekranie startowym. Każdy wpis ma unikalne, stałe `id`, po którym aplikacja rozpoznaje zapisane miejsce.
 - [Interfejs i obsługa akcji](app/motolos.tsx) oraz [style](app/globals.css) określają wygląd ekranów.
 - [Grafiki](public/images) są lokalnymi ilustracjami wygenerowanymi do makiety. Mogą różnić się od rzeczywistych widoków. [Opisy użyte do wygenerowania obrazów](docs/grafiki.md).
 

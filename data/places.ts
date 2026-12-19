@@ -4,12 +4,43 @@ export type Place = {
   country: string;
   type: string;
   description: string;
-  mapQuery: string;
+  mapQuery: string | { origin: string; waypoints: string; destination: string };
   image: string;
 };
 
-// Dane demonstracyjne. Ta lista zasila zarówno losowanie, jak i katalog.
+// Wspólna lista dla losowania i katalogu.
 export const places: Place[] = [
+  {
+    id: "storseisundbrua",
+    name: "Most Storseisundbrua",
+    country: "Norwegia",
+    type: "Mosty",
+    description: "Na norweskiej Drodze Atlantyckiej jezdnia wznosi się nad wodą i skręca tuż przy szczycie mostu. Po przejeździe zatrzymaj się na wyspie Eldhusøya i przejdź ścieżką wzdłuż skalistego brzegu.",
+    mapQuery: "63.01674,7.35431",
+    image: "/images/storseisundbrua.webp",
+  },
+  {
+    id: "velefique",
+    name: "Alto de Velefique",
+    country: "Hiszpania",
+    type: "Przełęcze",
+    description: "Z wioski Velefique rusz drogą AL-3102 na przełęcz w górach Sierra de los Filabres. Na podjeździe jeden ciasny nawrót goni drugi. Z góry zobaczysz, jak droga wije się po zboczu.",
+    mapQuery: "37.225716,-2.411247",
+    image: "/images/velefique.webp",
+  },
+  {
+    id: "a-397",
+    name: "A-397 · Marbella – Ronda",
+    country: "Hiszpania",
+    type: "Trasy",
+    description: "W San Pedro de Alcántara na zachodzie Marbelli skręć z wybrzeża na A-397 w stronę Rondy. Szerokie zakręty prowadzą przez sosnowe lasy na przełęcz Puerto del Madroño.",
+    mapQuery: {
+      origin: "San Pedro de Alcántara, Marbella, España",
+      waypoints: "36.611944,-5.073889",
+      destination: "Ronda, Málaga, España",
+    },
+    image: "/images/a-397.webp",
+  },
   {
     id: "stelvio",
     name: "Passo dello Stelvio",
@@ -67,6 +98,14 @@ export const places: Place[] = [
 ];
 
 export const placeTypes = [...new Set(places.map((place) => place.type))];
+
+export function mapUrl(query: Place["mapQuery"]) {
+  if (typeof query === "string") {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  }
+  const params = new URLSearchParams({ api: "1", travelmode: "driving", ...query });
+  return `https://www.google.com/maps/dir/?${params}`;
+}
 
 export function drawPlace(pool: Place[], previousId?: string) {
   const choices = pool.length > 1 ? pool.filter((p) => p.id !== previousId) : pool;
