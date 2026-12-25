@@ -312,6 +312,96 @@ dialog[open], .reveal { animation: reveal .25s ease-out; }
 .summary { font-size: 15px; color: var(--muted); margin: 24px 0; }
 .summary strong { color: white; }
 
+/* Destination draw */
+.draw-animation {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  user-select: none;
+}
+.draw-animation .modal-content { min-height: 100%; display: grid; place-items: center; }
+.draw-stage {
+  --card-width: min(58%, 400px, 60dvh);
+  width: min(940px, 100vw, 140dvh);
+  padding-block: min(64px, 6dvh);
+  text-align: center;
+}
+.draw-stage h2 {
+  font: 400 clamp(31px, min(6vw, 9dvh), 54px)/1.2 Anton, Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+  transform: skew(-8deg);
+}
+.draw-stage h2 span { color: var(--accent); }
+.draw-reel {
+  position: relative;
+  overflow: hidden;
+  padding-block: 54px 12px;
+  mask-image: linear-gradient(90deg, transparent, black 24% 76%, transparent);
+}
+.draw-track {
+  display: flex;
+  width: var(--card-width);
+  margin-inline: auto;
+  animation: draw-spin var(--draw-duration) cubic-bezier(.25,.55,.18,1) both;
+}
+@keyframes draw-spin {
+  from { transform: translateX(-200%); }
+  to { transform: translateX(calc(-200% + var(--draw-travel))); }
+}
+.draw-card, .draw-frame {
+  aspect-ratio: 1.5;
+  border-radius: 16px;
+}
+.draw-card {
+  position: relative;
+  margin-inline: 7px;
+  flex: 0 0 calc(100% - 14px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--accent);
+  background: var(--panel);
+}
+.draw-card img { object-fit: cover; }
+.draw-frame {
+  position: absolute;
+  inset: 54px 0 auto;
+  margin-inline: auto;
+  width: calc(var(--card-width) - 14px);
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.draw-frame svg {
+  position: relative;
+  top: -34px;
+  color: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+.draw-progress {
+  width: min(240px, 48vw);
+  margin: min(24px, 3dvh) auto 0;
+  height: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line);
+}
+.draw-progress::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: draw-progress var(--draw-duration) linear both;
+}
+@keyframes draw-progress { from { transform: scaleX(0); } }
+
 @media (min-width: 1850px) {
   .hero-photo { object-position: 64% 38%; }
 }
@@ -414,4 +504,7 @@ dialog[open], .reveal { animation: reveal .25s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .draw-animation .draw-track, .draw-progress { display: none; }
+  .draw-frame { position: static; aspect-ratio: auto; outline: none; box-shadow: none; }
+  .draw-frame svg { top: 0; }
 }

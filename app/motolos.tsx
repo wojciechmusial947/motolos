@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowRight, ArrowUpRight, Bookmark, Check, Dices, Map as MapIcon,
   MapPin, Search, Shuffle, SlidersHorizontal, X,
@@ -112,7 +112,7 @@ function SaveButton({ place }: { place: Place }) {
   );
 }
 
-function Modal({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+function Modal({ onClose, children, className }: { onClose: () => void; children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -124,6 +124,7 @@ function Modal({ onClose, children }: { onClose: () => void; children: ReactNode
   return (
     <dialog
       ref={ref}
+      className={className}
       aria-labelledby="modal-heading"
       onCancel={onClose}
       onClick={(event) => {
@@ -246,25 +247,73 @@ function eligiblePlaces(filters: string[]) {
   return filters.length ? places.filter((p) => filters.includes(p.type)) : places;
 }
 
+const drawDuration = 3000;
+const drawSteps = 12;
+
+function DrawAnimation({ pool, winner, onClose }: { pool: Place[]; winner: Place; onClose: () => void }) {
+  // Keep two extra cards on each side so the edges stay filled throughout the spin.
+  const finish = drawSteps + 2;
+  const winnerIndex = pool.indexOf(winner);
+  const cards = Array.from({ length: finish + 3 }, (_, index) => {
+    const offset = (index - finish) % pool.length;
+    return pool[(winnerIndex + offset + pool.length) % pool.length];
+  });
+
+  return (
+    <Modal className="draw-animation" onClose={onClose}>
+      <div className="draw-stage" style={{
+        "--draw-duration": `${drawDuration}ms`,
+        "--draw-travel": `${-drawSteps * 100}%`,
+      } as CSSProperties}>
+        <h2 id="modal-heading">Losuję <span>miejsce…</span></h2>
+        <div className="draw-reel" aria-hidden="true">
+          <div className="draw-track">
+            {cards.map((place, index) => (
+              <div className="draw-card" key={index}>
+                {pool.length === 1 && index !== finish ? <Dices size={54} /> : (
+                  <Image src={place.image} alt="" fill unoptimized loading="eager" />
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="draw-frame"><MapPin size={42} fill="currentColor" /></div>
+        </div>
+        <div className="draw-progress" aria-hidden="true" />
+      </div>
+    </Modal>
+  );
+}
+
 export function DrawView() {
   const [filters, setFilters] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
+  const [pending, setPending] = useState<Place | null>(null);
   const [result, setResult] = useState<Place | null>(null);
   const previous = useRef<string | undefined>(undefined);
   const pool = eligiblePlaces(filters);
 
   function draw() {
-    const place = drawPlace(pool, previous.current);
-    previous.current = place.id;
-    setResult(place);
-    posthog.capture("place_drawn", {
-      place_id: place.id,
-      place_type: place.type,
-      place_country: place.country,
-      filter_count: filters.length,
-      pool_size: pool.length,
-    });
+    if (pending) return;
+    setResult(null);
+    setPending(drawPlace(pool, previous.current));
   }
+
+  useEffect(() => {
+    if (!pending) return;
+    const timer = window.setTimeout(() => {
+      previous.current = pending.id;
+      setPending(null);
+      setResult(pending);
+      posthog.capture("place_drawn", {
+        place_id: pending.id,
+        place_type: pending.type,
+        place_country: pending.country,
+        filter_count: filters.length,
+        pool_size: pool.length,
+      });
+    }, drawDuration);
+    return () => window.clearTimeout(timer);
+  }, [pending, filters.length, pool.length]);
 
   return (
     <>
@@ -294,6 +343,7 @@ export function DrawView() {
           setEditing(false);
         }} />
       )}
+      {pending && <DrawAnimation pool={pool} winner={pending} onClose={() => setPending(null)} />}
       {result && (
         <PlaceDetails
           place={result}
